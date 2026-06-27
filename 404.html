@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/rescue/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Офлайн-приложение для людей с нарушениями речи после инсульта.">
+  <meta name="theme-color" content="#1565C0">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Голос">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Голос</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      margin: 0;
+      background: #1565C0;
+    }
+    #loading {
+      font-family: system-ui, sans-serif;
+      color: #fff;
+      text-align: center;
+      padding: 3rem 1rem;
+      font-size: 1.25rem;
+    }
+    #error-message {
+      display: none;
+      font-family: system-ui, sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: #fff3cd;
+      border: 2px solid #856404;
+      border-radius: 12px;
+      color: #856404;
+      line-height: 1.5;
+    }
+    #error-message code {
+      background: rgba(0, 0, 0, 0.08);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">Загрузка «Голос»…</div>
+  <div id="error-message"></div>
+
+  <script>
+    (function () {
+      var loading = document.getElementById('loading');
+      var errorBox = document.getElementById('error-message');
+
+      function showError(html) {
+        if (loading) loading.style.display = 'none';
+        errorBox.innerHTML = html;
+        errorBox.style.display = 'block';
+      }
+
+      if (window.location.protocol === 'file:') {
+        showError(
+          '<strong>Открыт локальный файл — так не работает.</strong><br><br>' +
+          'Откройте сайт по ссылке GitHub Pages, например:<br>' +
+          '<code>https://ваш-логин.github.io/имя-репозитория/</code><br><br>' +
+          'Локальная проверка:<br>' +
+          '<code>./tool/serve_web.sh</code> → <code>http://localhost:8080</code>'
+        );
+        return;
+      }
+
+      function resolveUrl(relativePath) {
+        var base = document.querySelector('base');
+        var baseHref = base ? base.href : window.location.href;
+        return new URL(relativePath, baseHref).href;
+      }
+
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+          showError(
+            '<strong>Не удалось загрузить файлы приложения.</strong><br><br>' +
+            'Проверьте, что сайт открыт по правильной ссылке GitHub Pages ' +
+            'и что сборка сделана с верным base-href.<br><br>' +
+            'Пример:<br><code>BASE_HREF=/имя-репо/ ./tool/build_pwa.sh</code>'
+          );
+        }
+      }, true);
+
+      window.addEventListener('load', function () {
+        if ('serviceWorker' in navigator) {
+          var swUrl = resolveUrl('golos_service_worker.js');
+          navigator.serviceWorker.register(swUrl).catch(function (err) {
+            console.warn('Service worker registration failed:', err);
+          });
+        }
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js"></script>
+</body>
+</html>

@@ -21,7 +21,18 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    #file-protocol-warning {
+    body {
+      margin: 0;
+      background: #1565C0;
+    }
+    #loading {
+      font-family: system-ui, sans-serif;
+      color: #fff;
+      text-align: center;
+      padding: 3rem 1rem;
+      font-size: 1.25rem;
+    }
+    #error-message {
       display: none;
       font-family: system-ui, sans-serif;
       max-width: 640px;
@@ -33,7 +44,7 @@
       color: #856404;
       line-height: 1.5;
     }
-    #file-protocol-warning code {
+    #error-message code {
       background: rgba(0, 0, 0, 0.08);
       padding: 0.1rem 0.35rem;
       border-radius: 4px;
@@ -41,18 +52,28 @@
   </style>
 </head>
 <body>
-  <div id="file-protocol-warning">
-    <strong>Нельзя открывать index.html двойным щелчком.</strong><br>
-    Flutter Web работает только через HTTP-сервер (localhost или GitHub Pages).<br><br>
-    Локально:<br>
-    <code>cd build/web && python3 -m http.server 8080</code><br>
-    Затем откройте <code>http://localhost:8080</code>
-  </div>
+  <div id="loading">Загрузка «Голос»…</div>
+  <div id="error-message"></div>
 
   <script>
     (function () {
+      var loading = document.getElementById('loading');
+      var errorBox = document.getElementById('error-message');
+
+      function showError(html) {
+        if (loading) loading.style.display = 'none';
+        errorBox.innerHTML = html;
+        errorBox.style.display = 'block';
+      }
+
       if (window.location.protocol === 'file:') {
-        document.getElementById('file-protocol-warning').style.display = 'block';
+        showError(
+          '<strong>Открыт локальный файл — так не работает.</strong><br><br>' +
+          'Откройте сайт по ссылке GitHub Pages, например:<br>' +
+          '<code>https://ваш-логин.github.io/имя-репозитория/</code><br><br>' +
+          'Локальная проверка:<br>' +
+          '<code>./tool/serve_web.sh</code> → <code>http://localhost:8080</code>'
+        );
         return;
       }
 
@@ -62,18 +83,26 @@
         return new URL(relativePath, baseHref).href;
       }
 
-      function registerServiceWorker() {
-        if (!('serviceWorker' in navigator)) {
-          return;
+      window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+          showError(
+            '<strong>Не удалось загрузить файлы приложения.</strong><br><br>' +
+            'Проверьте, что сайт открыт по правильной ссылке GitHub Pages ' +
+            'и что сборка сделана с верным base-href.<br><br>' +
+            'Пример:<br><code>BASE_HREF=/имя-репо/ ./tool/build_pwa.sh</code>'
+          );
         }
-        var swUrl = resolveUrl('golos_service_worker.js');
-        var scope = resolveUrl('.');
-        navigator.serviceWorker.register(swUrl, { scope: scope }).catch(function (err) {
-          console.warn('Service worker registration failed:', err);
-        });
-      }
+      }, true);
 
-      window.addEventListener('load', registerServiceWorker);
+      window.addEventListener('load', function () {
+        if ('serviceWorker' in navigator) {
+          var swUrl = resolveUrl('golos_service_worker.js');
+          navigator.serviceWorker.register(swUrl).catch(function (err) {
+            console.warn('Service worker registration failed:', err);
+          });
+        }
+      });
     })();
   </script>
   <script src="flutter_bootstrap.js"></script>

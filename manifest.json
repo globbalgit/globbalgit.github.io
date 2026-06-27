@@ -1,6 +1,7 @@
 {
     "name": "Голос",
     "short_name": "Голос",
+    "id": "./",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
