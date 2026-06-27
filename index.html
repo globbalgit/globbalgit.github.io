@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="/rescue/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Офлайн-приложение для людей с нарушениями речи после инсульта.">
+  <meta name="theme-color" content="#1565C0">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Голос">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Голос</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    #file-protocol-warning {
+      display: none;
+      font-family: system-ui, sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: #fff3cd;
+      border: 2px solid #856404;
+      border-radius: 12px;
+      color: #856404;
+      line-height: 1.5;
+    }
+    #file-protocol-warning code {
+      background: rgba(0, 0, 0, 0.08);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="file-protocol-warning">
+    <strong>Нельзя открывать index.html двойным щелчком.</strong><br>
+    Flutter Web работает только через HTTP-сервер (localhost или GitHub Pages).<br><br>
+    Локально:<br>
+    <code>cd build/web && python3 -m http.server 8080</code><br>
+    Затем откройте <code>http://localhost:8080</code>
+  </div>
+
+  <script>
+    (function () {
+      if (window.location.protocol === 'file:') {
+        document.getElementById('file-protocol-warning').style.display = 'block';
+        return;
+      }
+
+      function resolveUrl(relativePath) {
+        var base = document.querySelector('base');
+        var baseHref = base ? base.href : window.location.href;
+        return new URL(relativePath, baseHref).href;
+      }
+
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) {
+          return;
+        }
+        var swUrl = resolveUrl('golos_service_worker.js');
+        var scope = resolveUrl('.');
+        navigator.serviceWorker.register(swUrl, { scope: scope }).catch(function (err) {
+          console.warn('Service worker registration failed:', err);
+        });
+      }
+
+      window.addEventListener('load', registerServiceWorker);
+    })();
+  </script>
+  <script src="flutter_bootstrap.js"></script>
+</body>
+</html>
