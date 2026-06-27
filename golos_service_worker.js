@@ -1,6 +1,7 @@
 'use strict';
 
-const CACHE_VERSION = '3';
+// Увеличивайте версию при обновлении приложения или аудиофайлов.
+const CACHE_VERSION = '4';
 const CACHE_NAME = 'golos-offline-v' + CACHE_VERSION;
 
 function assetUrl(relativePath) {
@@ -9,6 +10,7 @@ function assetUrl(relativePath) {
 
 const CORE_ASSETS = [
   'index.html',
+  '404.html',
   'manifest.json',
   'flutter_bootstrap.js',
   'flutter.js',
@@ -18,9 +20,14 @@ const CORE_ASSETS = [
   'icons/Icon-512.png',
   'icons/Icon-maskable-192.png',
   'icons/Icon-maskable-512.png',
+  'assets/AssetManifest.bin',
   'assets/AssetManifest.bin.json',
   'assets/FontManifest.json',
   'assets/fonts/MaterialIcons-Regular.otf',
+  'assets/assets/fonts/Roboto-Regular.ttf',
+  'assets/assets/fonts/Roboto-Bold.ttf',
+  'assets/shaders/ink_sparkle.frag',
+  'assets/shaders/stretch_effect.frag',
   'canvaskit/canvaskit.js',
   'canvaskit/canvaskit.wasm',
 ];
@@ -85,9 +92,13 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
+  // Cache-first: надёжнее для офлайн (шрифты, звуки, JS).
   event.respondWith(
-    fetch(event.request)
-      .then(function (response) {
+    caches.match(event.request).then(function (cached) {
+      if (cached) {
+        return cached;
+      }
+      return fetch(event.request).then(function (response) {
         if (response && response.status === 200) {
           var copy = response.clone();
           caches.open(CACHE_NAME).then(function (cache) {
@@ -95,11 +106,7 @@ self.addEventListener('fetch', function (event) {
           });
         }
         return response;
-      })
-      .catch(function () {
-        return caches.match(event.request).then(function (cached) {
-          return cached || Response.error();
-        });
-      })
+      });
+    })
   );
 });
